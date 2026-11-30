@@ -2,7 +2,11 @@
 
 Questo repository contiene la memoria operativa dell'home server. Prima di intervenire, consulta `memoria/inventario.md` e le eventuali procedure pertinenti in `memoria/procedure/`. Verifica sempre lo stato attuale del server e l'autorizzazione per l'operazione richiesta: la documentazione può essere superata.
 
-Dopo un intervento riuscito, aggiorna le informazioni e le procedure utili a ripeterlo, distinguendo fatti verificati, ipotesi e questioni aperte. Non inserire password, token, chiavi private o altri segreti nel repository. Evita dati personali non necessari.
+## Diario operativo obbligatorio
+
+Questa regola vale per ogni chat e agente che lavora al progetto. Prima di chiudere il lavoro, usa la skill `aggiorna-memoria` e registra nel diario del mese (`memoria/diario/AAAA-MM.md`) ogni cambiamento effettivo al server o al progetto, ogni decisione operativa e ogni scoperta utile. Registra anche gli interventi rimasti a metà o ripristinati quando hanno avuto effetti o lasciano una questione aperta. Un controllo di routine senza novità può restare nella chat.
+
+Aggiungi data e ora locale, cosa è cambiato o emerso, esito della verifica e questioni aperte. Distingui fatti verificati e ipotesi. Se serve, aggiorna l'inventario per lo stato corrente e la procedura per i passaggi ripetibili, con un rimando dal diario ai dettagli. Evita duplicati, segreti e dati personali non necessari.
 
 Quando modifichi questo repository, crea un commit delle modifiche relative al lavoro svolto e invialo al remoto con un push. Rispetta eventuali modifiche preesistenti dell'utente e segnala eventuali problemi di sincronizzazione o accesso.
 

@@ -1,7 +1,7 @@
 # Rete e WiFi di casa
 
 Ultima verifica: 2026-11-08 (apparati); 2026-11-09 per il server, ora mini PC;
-2026-12-01 per l'accesso API dal mini PC.
+2026-12-01 per l'accesso API autenticato dal mini PC.
 
 ## Apparati
 
@@ -82,20 +82,23 @@ il token applicativo è solo in
 `/home/home/.config/iliadbox-codex/credentials.json` (directory `700`, file `600`).
 Non leggere, stampare o versionare quel file.
 
-L'applicazione `Codex minipc` ha richiesto l'autorizzazione il 01/12, ma è
-scaduta senza approvazione perché Luca non era davanti alla Iliadbox. La
-password del pannello web non sostituisce questa autorizzazione API. Quando
-Luca è davanti al box:
+La prima richiesta `Codex minipc` è scaduta; la seconda è stata approvata sul
+display del box. `status` ha restituito `granted`. In Iliadbox OS sono stati
+disattivati tutti i permessi applicativi eccetto `settings` (modifica delle
+impostazioni); `permissions` ha confermato il solo `settings: true`.
+`devices` ha restituito 126 dispositivi noti, 67 attivi/raggiungibili al
+momento della verifica. Questo elenco include dispositivi non attivi e non
+garantisce visibilità di chi non comunica con la Iliadbox.
 
-1. Via SSH come `home`, eseguire
-   `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py authorize --retry`.
-2. Approvare `Codex minipc` sul display del box. Non serve uno schermo sul mini PC.
-3. Eseguire `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py status`
-   (atteso `granted`), poi `... permissions` e `... devices`. `devices` elenca
-   i nomi e gli IPv4 noti al box, inclusi quelli non attivi; non garantisce
-   visibilità dei dispositivi che non comunicano con la Iliadbox.
-4. Verificare in Iliadbox OS, Gestione accessi, che l'app abbia solo i permessi
-   necessari. Per modificare impostazioni serve il permesso `settings`.
+Per ricontrollare via SSH come `home`:
+
+1. `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py status`
+2. `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py permissions`
+3. `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py devices`
+
+Se l'autorizzazione viene revocata, eseguire `... authorize --retry` e
+approvare nuovamente `Codex minipc` sul display della Iliadbox. La password
+del pannello web non sostituisce l'autorizzazione API.
 
 L'autorizzazione è revocabile da Gestione accessi nella Iliadbox OS. Una
 modifica alla rete o al box richiede comunque l'ok esplicito di Luca per

@@ -1,6 +1,6 @@
 # Codex sul mini PC
 
-Ultima verifica: 2026-12-01 (login, daemon, SSH dallo Zenbook e abbinamento in corso).
+Ultima verifica: 2026-12-01 (login, daemon, SSH e abbinamento Zenbook riusciti).
 
 ## Stato e prerequisiti
 
@@ -51,7 +51,8 @@ Da `ZENBOOK` funziona `ssh home@192.168.1.100`; l'alias SSH `hp` punta alla
 stessa macchina, ma in questa installazione non c'è ancora l'alias `minipc`.
 Sul mini PC il daemon Codex `0.172.0` risulta `connected` e `codex` è sul PATH
 della shell di login. Nell'app dello Zenbook, `list_projects` mostrava solo il
-progetto locale `HOMESERVER`: il progetto remoto non era ancora collegato.
+progetto locale `HOMESERVER`. L'abbinamento è poi riuscito: in Impostazioni →
+Connessioni `minipc` mostrava il pallino verde e `Connesso`.
 
 Per usare le chat del mini PC anche quando lo Zenbook è spento, sullo Zenbook
 aprire **Impostazioni → Connessioni → Controlla altri dispositivi** e abbinare
@@ -63,6 +64,12 @@ L'abbinamento è distinto dall'aggiunta di un progetto SSH nell'app: per quello
 si può usare l'alias `hp` in **Impostazioni → Connessioni → SSH**, scegliendo
 `/home/home/home-server`. Il daemon sul mini PC resta raggiungibile dagli altri
 dispositivi già abbinati anche con lo Zenbook spento.
+
+L'app sullo Zenbook elenca dieci chat remote di `minipc` sotto le attività,
+e la lettura di `SPIEGAZIONI` con l'ID host remoto è riuscita. Il progetto
+remoto `HOME-SERVER` del PC di lavoro non compare ancora in `list_projects`
+sullo Zenbook: la collocazione delle chat nella barra laterale resta da
+chiarire. Questo non indica perdita delle chat sul mini PC.
 
 ## Progetto Git e chat esistenti
 

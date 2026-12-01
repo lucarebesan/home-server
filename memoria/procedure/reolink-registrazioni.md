@@ -1,0 +1,84 @@
+# Registrazioni Reolink sul mini PC
+
+Ultima verifica: 2026-12-01 20:56 CET.
+
+## Obiettivo e camere
+
+Le sette camere esterne inviano **direttamente** al mini PC via FTPS gli eventi
+persona e animale, senza usare Home Assistant per registrare. Sono esclusi
+movimento generico, veicoli, timer e gli altri eventi dal calendario FTP.
+Il tempo di registrazione dopo l'evento è 30 secondi. FTP è una copia
+aggiuntiva: la riproduzione nell'app Reolink legge microSD o NVR, non i file
+sul server FTP. [Spiegazione Reolink](https://support.reolink.com/articles/900000640366-Why-Can-t-I-Playback-Recordings-Saved-on-FTP-via-Reolink-App-or-Reolink-Client/).
+
+| Camera | IP | Cartella in `/home/home/REOLINK` | microSD rilevata il 01/12 |
+|---|---|---|---|
+| Dietro | 192.168.1.16 | `Dietro` | No |
+| Orto | 192.168.1.49 | `Orto` | No |
+| Piscina | 192.168.1.73 | `Piscina` | No |
+| Portico esterno | 192.168.1.96 | `Portico` | Sì, circa 118 GB |
+| Campanello PoE | 192.168.1.59 | `Campanello` | Sì, circa 118 GB |
+| Esterno Garage | 192.168.1.95 | `Esterno_Garage` | Sì, circa 118 GB |
+| Fronte dx | 192.168.1.165 | `Fronte_dx` | No |
+
+Luca ha confermato che una microSD è fisicamente inserita in tutte e sette.
+`GetHddInfo` restituisce una lista vuota per le quattro segnate «No»: la camera
+non le rileva. La LAN non distingue scheda guasta, contatti e slot. Reolink
+consiglia estrazione/reinserimento **a camera spenta**, verifica della
+compatibilità, prova in un lettore PC e con un'altra scheda; formattare solo
+dopo aver salvato eventuali video da conservare.
+[Diagnosi ufficiale](https://support.reolink.com/articles/360009712614-SD-Card-Can-Not-Detected-on-Reolink-Device/).
+
+## Server FTPS e verifica
+
+Il servizio Docker `reolink-ftp` usa il codice in `sorgenti/reolink-ftp/`,
+distribuito in `/home/home/reolink-ftp/`. È in ascolto solo su
+`192.168.1.100:2121`, con porte passive `50000–50019` e TLS obbligatorio per
+controllo e dati. Non è stata aperta alcuna porta WAN sul box. Ogni camera
+ha credenziali FTPS distinte e accesso limitato alla propria cartella.
+Password, certificato e chiave sono solo in
+`/home/home/.config/reolink-ftp/` (`700`, file privati); non copiarli nel repo
+o nei log. Le credenziali delle camere sono state lette una volta dalla
+configurazione di HA per configurare direttamente l'API Reolink; il servizio
+FTP non ha accesso a HA né alle password delle camere.
+
+Il server conserva al massimo 2 GiB di file **completati** per camera,
+cancellando i più vecchi dopo ogni nuovo caricamento e all'avvio. Durante un
+caricamento in corso il limite può essere superato temporaneamente; un file
+singolo superiore a 2 GiB verrebbe eliminato appena completo.
+
+Le sette API Reolink hanno confermato `enable=1`, `onlyFtps=1`, server/porta,
+30 secondi, `AI_PEOPLE` e `AI_DOG_CAT` attivi tutta la settimana, tutti gli
+altri tipi spenti. Il test FTPS integrato di ognuna ha restituito codice 200;
+gli otto file di prova sono stati rimossi. Alle 20:56 Esterno Garage ha
+caricato un MP4 reale di circa 11 MB e una foto nella sua cartella.
+Non è ancora stato osservato un evento reale per le altre sei camere.
+
+Controlli rapidi come `home`:
+
+```bash
+ssh home@192.168.1.100 'docker ps --filter name=reolink-ftp'
+ssh home@192.168.1.100 'docker logs --tail 30 reolink-ftp'
+ssh home@192.168.1.100 'find /home/home/REOLINK -type f -printf "%p %s bytes\n" | tail -30'
+```
+
+Per fermare la ricezione senza cancellare i video:
+`ssh home@192.168.1.100 'cd /home/home/reolink-ftp && docker compose down'`.
+Per un ripristino completo, disattivare anche FTP nelle sette camere via
+app/Client o API e poi fermare il servizio. Non eliminare le cartelle prima
+di aver deciso cosa conservare.
+
+## Riproduzione nell'app e allarme HA
+
+Al 01/12 la programmazione microSD **non è stata modificata**. Su varie
+camere include ancora movimento generico e veicoli; sulle quattro con scheda
+non rilevata la riproduzione nell'app non potrà mostrare nuovi clip della
+camera finché la scheda non torna leggibile. Una richiesta di impostare anche
+le microSD a soli persona/animale con 30 secondi è stata bloccata dalla
+revisione automatica in attesa di autorizzazione esplicita, perché cambierebbe
+gli eventi registrati sulle schede.
+
+HA espone già sensori `binary_sensor` persona e animale attivi per tutte e
+sette le camere. Un allarme HA può usarli per notifiche e altri attuatori
+quando è inserito; modalità e azioni non erano ancora state decise alla
+verifica. L'allarme sarebbe distinto dalla registrazione diretta via FTP.

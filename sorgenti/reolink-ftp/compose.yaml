@@ -1,0 +1,12 @@
+services:
+  reolink-ftp:
+    build: .
+    container_name: reolink-ftp
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /home/home/REOLINK:/recordings
+      - /home/home/.config/reolink-ftp:/secrets:ro
+    environment:
+      FTP_HOST: "192.168.1.100"
+      FTP_PORT: "2121"

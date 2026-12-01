@@ -115,7 +115,7 @@ def main():
             interfaces = api_call(base, "/lan/browser/interfaces/", token=token, context=context)
             hosts = []
             for interface in interfaces:
-                for host in api_call(base, f"/lan/browser/{interface['name']}/", token=token, context=context):
+                for host in api_call(base, f"/lan/browser/{interface['name']}/", token=token, context=context) or []:
                     ips = [item["addr"] for item in host.get("l3connectivities", []) if item.get("af") == "ipv4"]
                     hosts.append({"name": host.get("primary_name"), "ips": ips,
                                   "active": host.get("active", False), "reachable": host.get("reachable", False)})

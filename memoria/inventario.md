@@ -1,6 +1,6 @@
 # Inventario home server
 
-Ultima verifica: 2026-12-01 20:24 (Codex sul mini PC e accesso API Iliadbox;
+Ultima verifica: 2026-12-01 20:56 (Codex, Iliadbox e Reolink sul mini PC;
 gli altri stati restano alle date indicate sotto).
 
 **Dal 09/11 alle 16:04 il server è il mini PC.** L'HP (`hp-homeassistant`) è spento con i
@@ -41,8 +41,9 @@ dettagli in `procedure/migrazione-minipc.md`.
   ponte sono stati bloccati dal limite Codex sulle chat paginate; gli originali
   e l'automazione posta restano sul PC ponte.
 - Il 01/12 il daemon gestito risultava `connected` alla versione `0.172.0`.
-  Dallo Zenbook SSH funziona e `codex` è nel PATH della shell di login, ma
-  nell'app dello Zenbook il progetto remoto non era ancora presente alla verifica.
+  Dallo Zenbook SSH funziona e il dispositivo `minipc` risulta abbinato e connesso
+  nell'app. Le chat remote sono leggibili dall'app, ma non compaiono nel progetto
+  locale `HOMESERVER`; verificare la loro collocazione nella barra laterale.
   Vedi `procedure/codex-minipc.md`.
 
 ## Rete
@@ -53,8 +54,10 @@ dettagli in `procedure/migrazione-minipc.md`.
   manca il server resta raggiungibile solo su `.25`. Config in `/etc/netplan/`.
 - Box Iliad `192.168.1.254` (router e DHCP): `Rebesan_ILIAD` a 2,4 GHz sul canale 11 dal 7/11, `Rebesan_ILIAD5` a 5 GHz.
 - Dal 01/12 il mini PC raggiunge la Iliadbox direttamente via Ethernet;
-  il client API `iliadbox_api.py` è installato per `home`, ma la richiesta
-  applicativa è scaduta senza approvazione. L'accesso autenticato non è attivo.
+  il client API `iliadbox_api.py` è installato per `home` e l'applicazione
+  `Codex minipc` è autorizzata. Solo il permesso `settings` è attivo; lettura
+  autenticata dei dispositivi riuscita. Ogni modifica al box richiede comunque
+  l'ok esplicito di Luca.
   Dettagli in `procedure/rete-wifi.md`.
 - Router EOLO `192.168.1.253`: secondo access point con gli stessi nomi di rete, DHCP spento.
 - Accesso esterno: `https://ha.lrhub.duckdns.org` e, dal 25/11, `https://cloud.lrhub.duckdns.org` per Nextcloud (nginx con certificato Let's Encrypt wildcard).
@@ -69,6 +72,10 @@ dettagli in `procedure/migrazione-minipc.md`.
 - `dtbridge`: ponte tra i relè Dingtian e MQTT, che dal 7/11 serve tutti e 9 i relè (`~/dingtian/dtbridge`). Vedi `procedure/dingtian-ponte.md`.
 - `dtdiag`: diagnostica dei Dingtian costruita come test da un altro agente (`~/dingtian/dtdiag`). Dopo la migrazione al ponte è superata in parte.
 - Fermi di proposito: `grott`, `matter-hub`, `adguard`. `reolink-tv` è fermo dal 3/11 (non si sa se è voluto).
+- Dal 01/12 `reolink-ftp` riceve via FTPS gli eventi di sette camere Reolink
+  direttamente nelle sottocartelle di `/home/home/REOLINK`, con limite ciclico
+  di 2 GiB per camera. Il primo MP4 reale è arrivato da Esterno Garage.
+  Configurazione e stato microSD in `procedure/reolink-registrazioni.md`.
 - Gli stack Portainer sono in `/var/lib/docker/volumes/opt_data/_data/compose/<n>/`; per leggerli servono i privilegi di root.
 
 ## Dispositivi in rete

@@ -17,9 +17,15 @@ CAMERAS = {
     "192.168.1.59": "Campanello",
     "192.168.1.95": "Esterno_Garage",
     "192.168.1.165": "Fronte_dx",
+    "192.168.1.182": "Fronte_sx",
 }
 FTP_SERVER = "192.168.1.100"
 FTP_PORT = 2121
+INDOOR_CAMERAS = {
+    "192.168.1.72": "Interno_Divano",
+    "192.168.1.76": "Interno_Garage",
+    "192.168.1.198": "Interno_Sottotetto",
+}
 
 
 def configured(ftp, account):
@@ -88,9 +94,10 @@ async def main():
     accounts = {entry["folder"]: entry for entry in json.load(sys.stdin)["users"]}
     entries = json.loads(Path("/config/.storage/core.config_entries").read_text())["data"]["entries"]
     selected = sys.argv[1:] or list(CAMERAS.values())
+    camera_folders = CAMERAS | INDOOR_CAMERAS
     for name in selected:
         entry = next(e for e in entries if e.get("domain") == "reolink" and
-                     CAMERAS.get(e.get("data", {}).get("host")) == name)
+                     camera_folders.get(e.get("data", {}).get("host")) == name)
         await apply(entry, accounts[name])
 
 

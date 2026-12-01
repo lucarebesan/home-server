@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-01 22:29 CET (dashboard e anteprime).
+Ultima verifica: 2026-12-02 00:06 CET (dashboard e stato archivio interno).
 
 ## Obiettivo e camere
 
@@ -85,10 +85,11 @@ verifica. L'allarme sarebbe distinto dalla registrazione diretta via FTP.
 
 ## Dashboard Home Assistant
 
-La dashboard `reolink-camere` ha le viste `dirette` e `archivio`, con otto
-camere incluse Fronte sx. I file sorgente sono in `sorgenti/reolink-ftp/ha/`.
-L’Archivio mostra un’anteprima attuale della camera e gli ultimi cinque
-clip per data e ora. Le anteprime vengono da `entity_picture` di Home
+La dashboard Videosorveglianza (`reolink-camere`) ha le viste `dirette`,
+`archivio`, `interne` e `archivio-interne`. I file sorgente sono in
+`sorgenti/reolink-ftp/ha/`. L’Archivio mostra un’anteprima attuale della
+camera fino a 160 px di larghezza, gli ultimi cinque clip per data e ora
+e un’icona quando il tipo è classificato. Le anteprime vengono da `entity_picture` di Home
 Assistant. Il video si apre dalla data e usa la copia H.264 in `_play/`
 quando è pronta. La directory `/home/home/REOLINK` è montata in sola lettura
 in `/media/REOLINK` nel container HA.
@@ -100,3 +101,23 @@ passando il token in stdin dal percorso privato di `home`. Usare
 `verify_ha.py` allo stesso modo per controllare sorgenti delle anteprime,
 accesso ai video e stato della notifica. Per ripristinare, distribuire i
 file del commit precedente e aggiornare le versioni delle risorse.
+
+### Attivazione dell’archivio delle tre Reolink interne
+
+I file preparati sono in `/home/home/reolink-indoor-staging/`. Dopo l’ok al
+riavvio FTPS, conservare copia privata di `accounts.json` e dei file del
+servizio da sostituire. Copiare il nuovo `server.py` nell’albero di deploy,
+preparare l’immagine con `docker compose build reolink-ftp`, quindi eseguire
+`add_indoor_accounts.py --apply` per creare i tre account separati. Ricreare
+solo `reolink-ftp` e verificare che parta e che le otto esterne continuino a
+caricare. Configurare il target sulle tre interne passando i nomi
+`Interno_Divano Interno_Garage Interno_Sottotetto` a `configure_cameras.py` e
+gli account su stdin dal file privato. Verificare un caricamento e la
+visibilità in HA per ogni camera prima di aggiungere il campo `folder`
+alle rispettive voci della dashboard. In caso di problemi di avvio,
+ripristinare insieme il precedente file degli account e la precedente
+versione del servizio, conservando i clip ricevuti.
+
+Per le Yi serve verificare separatamente il firmware, l’accesso agli eventi
+SD e la possibilità di estrarre i soli eventi richiesti prima di attivare
+una copia. [API documentata di yi-hack](https://github.com/roleoroleo/yi-hack-Allwinner-v2/wiki/Web-services-description#motion-events-management).

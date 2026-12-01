@@ -1,6 +1,6 @@
-title: Telecamere esterne
+title: Videosorveglianza
 views:
-  - title: Dirette
+  - title: Esterne
     path: dirette
     icon: mdi:cctv
     panel: true
@@ -32,7 +32,7 @@ views:
           - name: Orto
             entity: camera.orto_trasparente
             folder: Orto
-  - title: Archivio FTP
+  - title: Archivio esterne
     path: archivio
     icon: mdi:archive-eye
     panel: true
@@ -63,3 +63,33 @@ views:
           - name: Orto
             folder: Orto
             entity: camera.orto_trasparente
+  - title: Interne
+    path: interne
+    icon: mdi:home-outline
+    panel: true
+    cards:
+      - type: custom:reolink-live-grid
+        cameras: &interne
+          - name: Divano
+            entity: camera.divano_trasparente
+          - name: Garage
+            entity: camera.garage_scorrevole
+          - name: Sottotetto
+            entity: camera.portico_scorrevole_2
+          - name: Leo
+            entity: camera.yicam_camera_leo
+          - name: Ale
+            entity: camera.yicam_camera_ale
+          - name: Cucina
+            entity: camera.yicampro_cucina
+          - name: Soggiorno
+            entity: camera.yicampro_soggiorno
+          - name: Camera matrimoniale
+            entity: camera.yicam_camera_matrimoniale
+  - title: Archivio interne
+    path: archivio-interne
+    icon: mdi:archive-outline
+    panel: true
+    cards:
+      - type: custom:reolink-ftp-gallery
+        cameras: *interne

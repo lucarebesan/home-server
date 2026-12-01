@@ -48,7 +48,7 @@ class ReolinkFtpGallery extends HTMLElement {
           cursor:pointer; }
         button:hover, a:hover { border-color:var(--primary-color); }
         .clip-list { display:flex; flex-direction:column; gap:4px; }
-        .preview { display:block; width:100%; aspect-ratio:16/9; object-fit:cover;
+        .preview { display:block; width:min(100%,160px); aspect-ratio:16/9; object-fit:cover;
           margin-bottom:8px; border-radius:8px; background:#111; }
         .preview[hidden] { display:none; }
         .clip { display:flex; align-items:center; gap:8px; text-align:left; width:100%; overflow-wrap:anywhere; }
@@ -88,7 +88,8 @@ class ReolinkFtpGallery extends HTMLElement {
       refresh.textContent = "↻";
       refresh.setAttribute("aria-label", `Aggiorna ${camera.name}`);
       refresh.addEventListener("click", () => this._loadCamera(camera));
-      head.append(title, refresh);
+      head.append(title);
+      if (camera.folder) head.append(refresh);
       const preview = document.createElement("img");
       preview.className = "preview";
       preview.alt = `Anteprima in diretta ${camera.name}`;
@@ -98,7 +99,7 @@ class ReolinkFtpGallery extends HTMLElement {
       list.className = "clip-list";
       card.append(preview, head, list);
       grid.append(card);
-      this._panels.set(camera.folder, { list, folder: camera.folder, request: 0 });
+      this._panels.set(camera, { list, folder: camera.folder, request: 0 });
       if (camera.entity) this._previews.set(camera.entity, preview);
     }
   }
@@ -137,7 +138,11 @@ class ReolinkFtpGallery extends HTMLElement {
 
   async _loadCamera(camera) {
     if (!this._hass) return;
-    const panel = this._panels.get(camera.folder);
+    const panel = this._panels.get(camera);
+    if (!camera.folder) {
+      this._message(panel, "Archivio non ancora attivo.");
+      return;
+    }
     const request = ++panel.request;
     this._message(panel, "Caricamento video…");
     const pending = [{ media_content_id: `media-source://media_source/local/REOLINK/${camera.folder}`,
@@ -163,8 +168,9 @@ class ReolinkFtpGallery extends HTMLElement {
       if (request !== panel.request) return;
       videos.sort((a, b) => this._stamp(b.title).localeCompare(this._stamp(a.title)));
       const recent = videos.slice(0, 5);
+      const eventKinds = recent.length ? await this._eventKinds(camera.folder) : new Map();
       if (request !== panel.request) return;
-      this._showVideos(panel, recent);
+      this._showVideos(panel, recent, eventKinds);
       if (this._requestedClip?.camera === camera.folder) {
         const selected = videos.find(item => item.title === this._requestedClip.clip);
         this._requestedClip = null;
@@ -175,7 +181,22 @@ class ReolinkFtpGallery extends HTMLElement {
     }
   }
 
-  _showVideos(panel, videos) {
+  async _eventKinds(folder) {
+    const kinds = new Map();
+    try {
+      const playback = await this._hass.callWS({
+        type: "media_source/browse_media",
+        media_content_id: `media-source://media_source/local/REOLINK/${folder}/_play`,
+      });
+      for (const item of playback.children || []) {
+        const label = item.title.match(/^(.+)__(person|animal|both)\.jpg$/i);
+        if (label) kinds.set(label[1], label[2].toLowerCase());
+      }
+    } catch { /* Playback copies and event labels may still be in preparation. */ }
+    return kinds;
+  }
+
+  _showVideos(panel, videos, eventKinds) {
     if (!videos.length) {
       this._message(panel, "Nessun video FTP per questa telecamera.");
       return;
@@ -190,6 +211,17 @@ class ReolinkFtpGallery extends HTMLElement {
       date.textContent = this._date(item.title);
       button.append(date);
       button.title = item.title;
+      const kind = eventKinds.get(item.title.replace(/\.mp4$/i, ""));
+      const label = { person: ["👤", "Persona"], animal: ["🐾", "Animale"],
+        both: ["👤🐾", "Persona e animale"] }[kind];
+      if (label) {
+        const icon = document.createElement("span");
+        icon.textContent = label[0];
+        icon.title = label[1];
+        icon.setAttribute("role", "img");
+        icon.setAttribute("aria-label", label[1]);
+        button.append(icon);
+      }
       button.addEventListener("click", () => this._play(panel, item));
       panel.list.append(button);
     }

@@ -1,0 +1,65 @@
+title: Telecamere esterne
+views:
+  - title: Dirette
+    path: dirette
+    icon: mdi:cctv
+    panel: true
+    cards:
+      - type: custom:reolink-live-grid
+        cameras:
+          - name: Fronte dx
+            entity: camera.fronte_dx_trasparente
+            folder: Fronte_dx
+          - name: Fronte sx
+            entity: camera.fronte_sinistro_trasparente
+            folder: Fronte_sx
+          - name: Cancello
+            entity: camera.campanello_trasparente
+            folder: Campanello
+            crop_preview: true
+          - name: Esterno Garage
+            entity: camera.esterno_garage_trasparente
+            folder: Esterno_Garage
+          - name: Portico
+            entity: camera.portico_trasparente
+            folder: Portico
+          - name: Piscina
+            entity: camera.piscina_trasparente
+            folder: Piscina
+          - name: Dietro
+            entity: camera.dietro_trasparente
+            folder: Dietro
+          - name: Orto
+            entity: camera.orto_trasparente
+            folder: Orto
+  - title: Archivio FTP
+    path: archivio
+    icon: mdi:archive-eye
+    panel: true
+    cards:
+      - type: custom:reolink-ftp-gallery
+        cameras:
+          - name: Fronte dx
+            folder: Fronte_dx
+            entity: camera.fronte_dx_trasparente
+          - name: Fronte sx
+            folder: Fronte_sx
+            entity: camera.fronte_sinistro_trasparente
+          - name: Cancello
+            folder: Campanello
+            entity: camera.campanello_trasparente
+          - name: Esterno Garage
+            folder: Esterno_Garage
+            entity: camera.esterno_garage_trasparente
+          - name: Portico
+            folder: Portico
+            entity: camera.portico_trasparente
+          - name: Piscina
+            folder: Piscina
+            entity: camera.piscina_trasparente
+          - name: Dietro
+            folder: Dietro
+            entity: camera.dietro_trasparente
+          - name: Orto
+            folder: Orto
+            entity: camera.orto_trasparente

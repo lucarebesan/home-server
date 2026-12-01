@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-01 21:07 CET.
+Ultima verifica: 2026-12-01 22:29 CET (dashboard e anteprime).
 
 ## Obiettivo e camere
 
@@ -82,3 +82,21 @@ HA espone già sensori `binary_sensor` persona e animale attivi per tutte e
 sette le camere. Un allarme HA può usarli per notifiche e altri attuatori
 quando è inserito; modalità e azioni non erano ancora state decise alla
 verifica. L'allarme sarebbe distinto dalla registrazione diretta via FTP.
+
+## Dashboard Home Assistant
+
+La dashboard `reolink-camere` ha le viste `dirette` e `archivio`, con otto
+camere incluse Fronte sx. I file sorgente sono in `sorgenti/reolink-ftp/ha/`.
+L’Archivio mostra un’anteprima attuale della camera e gli ultimi cinque
+clip per data e ora. Le anteprime vengono da `entity_picture` di Home
+Assistant. Il video si apre dalla data e usa la copia H.264 in `_play/`
+quando è pronta. La directory `/home/home/REOLINK` è montata in sola lettura
+in `/media/REOLINK` nel container HA.
+
+Per aggiornare la dashboard, copiare lo YAML in `/config/dashboards/` e i
+JS in `/config/www/`. Aggiornare le versioni nel programma
+`register_ha_resource.py` e registrarle via WebSocket dal container HA,
+passando il token in stdin dal percorso privato di `home`. Usare
+`verify_ha.py` allo stesso modo per controllare sorgenti delle anteprime,
+accesso ai video e stato della notifica. Per ripristinare, distribuire i
+file del commit precedente e aggiornare le versioni delle risorse.

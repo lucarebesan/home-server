@@ -1,0 +1,27 @@
+automation:
+  - id: reolink_ftp_clip_pronto
+    alias: Reolink - clip FTP pronto
+    mode: queued
+    max: 20
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret reolink_ftp_webhook
+        allowed_methods:
+          - POST
+        local_only: true
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.json.get('camera', '') in
+             ['Dietro', 'Orto', 'Piscina', 'Portico', 'Campanello',
+              'Esterno Garage', 'Fronte dx', 'Fronte sx'] and
+             trigger.json.get('video_url', '').startswith('/media/local/REOLINK/') and
+             trigger.json.get('video_url', '').endswith('.mp4') }}
+    actions:
+      - action: notify.mobile_app_iphone_luca
+        data:
+          title: "{{ trigger.json.camera }}"
+          message: Rilevato animale o persona. Tocca per vedere il video.
+          data:
+            url: >-
+              /reolink-camere/archivio?camera={{ trigger.json.video_url.split('/')[4] | urlencode }}&clip={{ trigger.json.video_url.split('/')[-1] | urlencode }}

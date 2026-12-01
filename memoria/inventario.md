@@ -1,6 +1,7 @@
 # Inventario home server
 
-Ultima verifica: 2026-11-27 13:32 (Higeco: configurazione server invariata e VPN abilitata, ma connessione Exrg segnalata assente; HA locale attivo; gli altri stati restano alle date indicate sotto).
+Ultima verifica: 2026-12-01 20:24 (Codex sul mini PC e accesso API Iliadbox;
+gli altri stati restano alle date indicate sotto).
 
 **Dal 09/11 alle 16:04 il server è il mini PC.** L'HP (`hp-homeassistant`) è spento con i
 container fermati apposta: è la copia di riserva. Migrazione, ripristino e
@@ -39,6 +40,10 @@ dettagli in `procedure/migrazione-minipc.md`.
   I tentativi di trasferire le chat `Gestisci mail via SSH` ed `ECM` dal PC
   ponte sono stati bloccati dal limite Codex sulle chat paginate; gli originali
   e l'automazione posta restano sul PC ponte.
+- Il 01/12 il daemon gestito risultava `connected` alla versione `0.172.0`.
+  Dallo Zenbook SSH funziona e `codex` è nel PATH della shell di login, ma
+  nell'app dello Zenbook il progetto remoto non era ancora presente alla verifica.
+  Vedi `procedure/codex-minipc.md`.
 
 ## Rete
 
@@ -47,6 +52,10 @@ dettagli in `procedure/migrazione-minipc.md`.
   di riserva: networkd preferisce l'ethernet (metrica 100 contro 600). Se il cavo
   manca il server resta raggiungibile solo su `.25`. Config in `/etc/netplan/`.
 - Box Iliad `192.168.1.254` (router e DHCP): `Rebesan_ILIAD` a 2,4 GHz sul canale 11 dal 7/11, `Rebesan_ILIAD5` a 5 GHz.
+- Dal 01/12 il mini PC raggiunge la Iliadbox direttamente via Ethernet;
+  il client API `iliadbox_api.py` è installato per `home`, ma la richiesta
+  applicativa è scaduta senza approvazione. L'accesso autenticato non è attivo.
+  Dettagli in `procedure/rete-wifi.md`.
 - Router EOLO `192.168.1.253`: secondo access point con gli stessi nomi di rete, DHCP spento.
 - Accesso esterno: `https://ha.lrhub.duckdns.org` e, dal 25/11, `https://cloud.lrhub.duckdns.org` per Nextcloud (nginx con certificato Let's Encrypt wildcard).
 - Dettagli in `procedure/rete-wifi.md` e `procedure/duckdns-certificato.md`.

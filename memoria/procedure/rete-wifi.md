@@ -1,6 +1,7 @@
 # Rete e WiFi di casa
 
-Ultima verifica: 2026-11-08 (apparati); 2026-11-09 per il server, ora mini PC.
+Ultima verifica: 2026-11-08 (apparati); 2026-11-09 per il server, ora mini PC;
+2026-12-01 per l'accesso API dal mini PC.
 
 ## Apparati
 
@@ -69,3 +70,34 @@ posizione ha un segnale pessimo (fino a −87 dBm).
   richiedono sudo.
 - **Dall'HP** (spento, riserva): `nmcli -f SSID,BSSID,CHAN,SIGNAL dev wifi list` (la scansione forzata
   richiede privilegi) e `iw dev wlo1 station dump` (ritrasmissioni, bitrate).
+
+## Accesso API Iliadbox dal mini PC
+
+Il mini PC raggiunge `192.168.1.254` direttamente su `enp2s0`. La pagina HTTP
+risponde 200; senza autenticazione l'API risponde 403. Dal 01/12/2026 il client
+`/home/home/.local/share/iliadbox-codex/iliadbox_api.py` è installato per `home`;
+la sorgente è `sorgenti/iliadbox/`. Usa HTTPS con verifica della CA Iliadbox,
+senza disabilitare il controllo del certificato. La CA pubblica è nel repository;
+il token applicativo è solo in
+`/home/home/.config/iliadbox-codex/credentials.json` (directory `700`, file `600`).
+Non leggere, stampare o versionare quel file.
+
+L'applicazione `Codex minipc` ha richiesto l'autorizzazione il 01/12, ma è
+scaduta senza approvazione perché Luca non era davanti alla Iliadbox. La
+password del pannello web non sostituisce questa autorizzazione API. Quando
+Luca è davanti al box:
+
+1. Via SSH come `home`, eseguire
+   `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py authorize --retry`.
+2. Approvare `Codex minipc` sul display del box. Non serve uno schermo sul mini PC.
+3. Eseguire `python3 /home/home/.local/share/iliadbox-codex/iliadbox_api.py status`
+   (atteso `granted`), poi `... permissions` e `... devices`. `devices` elenca
+   i nomi e gli IPv4 noti al box, inclusi quelli non attivi; non garantisce
+   visibilità dei dispositivi che non comunicano con la Iliadbox.
+4. Verificare in Iliadbox OS, Gestione accessi, che l'app abbia solo i permessi
+   necessari. Per modificare impostazioni serve il permesso `settings`.
+
+L'autorizzazione è revocabile da Gestione accessi nella Iliadbox OS. Una
+modifica alla rete o al box richiede comunque l'ok esplicito di Luca per
+l'operazione concreta, con ora e verifica registrate nel diario. Nessuna porta
+di gestione va aperta verso Internet per questo accesso.

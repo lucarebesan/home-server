@@ -553,9 +553,10 @@ sequenza completa.
 
 #### Anticipo serale del riscaldamento
 
-Dal commit HA `ffaf02f` la `10` in INVERNO/AUTO e fascia GIORNO mira
-ad avere la media a 10 minuti della zona giorno a 20,5 °C alle 18:00
-(orario anticipato il 25/11, commit HA `d6ec93b`).
+In INVERNO/AUTO e fascia GIORNO la `10` mira a portare la media a
+10 minuti della zona giorno a `input_number.t_min_inverno + 0,5 °C`
+alle 18:00. Usa il valore base del minimo, prima della correzione per
+assenza (commit HA `a4b0912`, verificato il 01/12).
 Per iniziare la media deve essere sotto l'obiettivo e almeno uno tra Luca e
 Alice deve risultare tra i membri di `zone.50km`. Un conteggio generico
 positivo senza uno dei due nomi, posizione mancante per entrambi o zona non
@@ -569,12 +570,17 @@ aggiunge 15 minuti e limita l'anticipo a cinque ore. Il raggiungimento
 dell'obiettivo resta da verificare nelle prime serate utili.
 
 `input_boolean.ecm_inverno_anticipo_serale_attivo` mantiene il recupero fino
-a 21 °C anche dopo le 18:00, finché è fascia GIORNO e resta il consenso
+a 0,5 °C sopra l’obiettivo serale anche dopo le 18:00, finché è fascia
+GIORNO e resta il consenso
 geografico. Nessuna richiesta nuova di anticipo dopo le 18:00. L'anticipo
 può richiedere calore anche senza surplus, segue trend e modulazione
 della zona giorno e rispetta il massimo, la permanenza e la gestione
 ordinaria di recupero e accumulo. Il latch parte da OFF dopo un riavvio HA.
 Le transizioni sono nel logbook della `10`.
+
+Per ripristinare le soglie fisse usare il backup del 01/12 in
+`/config/tmp/backup_ecm_soglia_serale_20261201_c8alpuga/10_ecm_inverno.yaml`,
+poi eseguire `check_config` e ricaricare `automation`.
 
 Per ripristinare il solo orario delle 18:30 usare
 `/config/tmp/backup_ecm_anticipo_1800_20261125.nnGJKm/10_ecm_inverno.yaml`,

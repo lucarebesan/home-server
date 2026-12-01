@@ -66,7 +66,8 @@ si può usare l'alias `hp` in **Impostazioni → Connessioni → SSH**, sceglien
 dispositivi già abbinati anche con lo Zenbook spento.
 
 L'app sullo Zenbook elenca dieci chat remote di `minipc` sotto le attività,
-e la lettura di `SPIEGAZIONI` con l'ID host remoto è riuscita. Il progetto
+e la lettura e l'apertura di `SPIEGAZIONI` con l'ID host remoto sono riuscite.
+Il progetto
 remoto `HOME-SERVER` del PC di lavoro non compare ancora in `list_projects`
 sullo Zenbook: la collocazione delle chat nella barra laterale resta da
 chiarire. Questo non indica perdita delle chat sul mini PC.

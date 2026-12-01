@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-01 20:56 CET.
+Ultima verifica: 2026-12-01 21:07 CET.
 
 ## Obiettivo e camere
 
@@ -50,9 +50,9 @@ singolo superiore a 2 GiB verrebbe eliminato appena completo.
 Le sette API Reolink hanno confermato `enable=1`, `onlyFtps=1`, server/porta,
 30 secondi, `AI_PEOPLE` e `AI_DOG_CAT` attivi tutta la settimana, tutti gli
 altri tipi spenti. Il test FTPS integrato di ognuna ha restituito codice 200;
-gli otto file di prova sono stati rimossi. Alle 20:56 Esterno Garage ha
-caricato un MP4 reale di circa 11 MB e una foto nella sua cartella.
-Non è ancora stato osservato un evento reale per le altre sei camere.
+gli otto file di prova sono stati rimossi. Esterno Garage ha caricato un MP4
+reale e una foto; alle 21:07 era presente anche un MP4 reale di Fronte dx.
+Non è ancora stato osservato un evento reale per le altre cinque camere.
 
 Controlli rapidi come `home`:
 

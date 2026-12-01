@@ -1,6 +1,6 @@
 # ECM Engine (motore di apprendimento del clima)
 
-Ultima verifica: 2026-11-25 12:54–12:56 (salute raccolta, avanzamento campagna e criticità statistiche; nessuna modifica live).
+Ultima verifica: 2026-12-01 21:21 (analisi assestamento sonda esterna e criterio live; nessuna modifica al server).
 
 ## Scopo
 
@@ -38,9 +38,44 @@ Sorgente, spec e piani: `sorgenti/ecm-engine/` in questo repository (`docs/specs
 - **Resistenza ACS (dall'8/11):** il minuto resta valido con la combinazione dell'aria (motivo `resistenza ACS` come marcatore). Il segmenter (`correct_acs`) toglie la resistenza dal contatore Nilan: base = consumo dei 10 minuti vicini senza resistenza, separata per compressore acceso/spento; resistenza dell'episodio = mediana dell'eccesso (≈ 1310–1370 W misurati); copre anche i 3 minuti di ritardo del contatore. Verificato su E4 il 05/11: 1840 W → circa 470 W, come prima della resistenza. L'ACS col compressore (`cp_stato ACS`) resta esclusa.
 - Per stimare la resa ACS della **sola resistenza**, usare incremento del bollitore alto/basso, durata e potenza aggiuntiva: aria immessa e temperatura esterna, pur presenti nel campione globale per il clima, non sono variabili della resa della resistenza. Nelle prove **CP HEAT** registrarle invece per valutare aria portata in casa ed efficienza della CP.
 - **Stati tenuti 3 minuti:** se un sensore di stato (Nilan o Toshiba) è `unavailable`, il motore usa l'ultimo valore noto fino a 180 s (`hold_states`), così un buco di lettura non spezza la misura.
-- **Temperatura esterna (dall'8/11):** la sonda "aria esterna prima EGWK" sta nel condotto della Compact e con la Compact ferma legge aria ferma (in media +2,2 °C, fino a +5 °C). Nelle statistiche (`fix_text` nel segmenter) vale solo dopo 10 minuti di ventilazione continua; negli altri minuti si usa l'interpolazione tra la lettura buona prima e quella dopo (entro 12 ore), oppure l'ultima buona per al più 6 ore, altrimenti il valore grezzo. Circa il 30% dei minuti risulta stimato, con una correzione mediana di −1,7 °C. Per la fascia attuale il motore usa `sensor.ecm_temperatura_esterna_affidabile` (package HA `ecm_temperatura_esterna.yaml`: stessa regola dei 10 minuti, tiene l'ultimo valore buono, attributi `ultima_lettura` ed `eta_minuti`), con ripiego sulla sonda grezza. **Regola decisa da Luca il 09/11, non ancora implementata:** il riuso dell'ultima lettura buona non basta a classificare i periodi in cui lo SPLIT riscalda o raffresca; quando la lettura non è attuale una lettura con più di 60 minuti non è attuale e, quando qualcosa di attivo la richiede, si acquisisce: con la sola ventilazione se esterno e interno sono vicini, altrimenti con CP HEAT V2 (inverno, esterno più freddo) o CP COOL V2 (estate, esterno più caldo), mai con ventilazione che porti aria sfavorevole in casa; la CP si avvia e si ferma tramite setpoint aria e isteresi; l'acquisizione finisce quando la sonda resta stabile entro ±0,2 °C per almeno 1 minuto. Dettagli e dati da campionare nel diario `2026-11.md` (09/11 sera).
+- **Temperatura esterna:** la sonda "aria esterna prima EGWK" sta nel condotto della Compact e con la Compact ferma legge aria ferma (audit storico: in media +2,2 °C, fino a +5 °C). Nelle statistiche (`fix_text` nel segmenter) vale dopo 10 minuti di ventilazione continua; negli altri minuti si usa l'interpolazione tra la lettura buona prima e quella dopo (entro 12 ore), oppure l'ultima buona per al più 6 ore, altrimenti il valore grezzo. Nell'audit storico circa il 30% dei minuti risultava stimato, con una correzione mediana di −1,7 °C. Per la fascia attuale il motore usa `sensor.ecm_temperatura_esterna_affidabile`, con ripiego sulla sonda grezza. Al controllo del 01/12 il package HA conserva la lettura dopo 10 minuti di ventilazione oppure quella acquisita dalla `07`; la `07` implementa un campionamento preventivo invernale V2 CP HEAT quando serve un dato recente (età oltre 60 minuti). Criterio effettivo e limiti nella sezione seguente: non equivale ancora alla verifica richiesta di un intero minuto stabile. La decisione del 09/11 richiedeva anche acquisizione in COOL/sola ventilazione secondo le condizioni: non attribuire quei rami al sistema senza una verifica specifica.
 - Le statistiche sono per **fascia di temperatura esterna** (<5, 5–10, 10–15, 15–20, …): "Da misurare" e "Dettaglio" mostrano la fascia attuale. Esempio: le prove E90 del 06/11 e dell'08/11 (Compact ferma, sonda a 15,3 °C) dopo la correzione della temperatura contano in 10–15.
 - Token HA in `~/.config/ecm/ha_token` (montato in sola lettura nel container). Mosquitto locale senza autenticazione.
+
+## Assestamento della sonda esterna: audit 01/12 21:21
+
+Analisi in sola lettura di `samples` negli ultimi sette giorni, limitata ai
+timestamp recenti indicizzati. Identificati 17 avvii di ventilazione dai codici
+fisici, preceduti da almeno 20 campioni al minuto a ventilazione ferma, senza
+buchi oltre 90 secondi e seguiti da almeno 16 campioni ventilati. Gli avvii con
+classificazione mancante non sono inclusi; non è il censimento di tutti gli avvii.
+
+Come riferimento retrospettivo si usa la mediana delle letture fra il minuto
+10 e il 15. In 14 avvii questa finestra ha escursione non superiore a 0,4 °C.
+La prima variazione fra due letture successive entro 0,2 °C compare dopo
+2–3 minuti (mediana 2), ma può precedere ulteriori discese. Il primo minuto
+di una sequenza di tre valori entro ±0,2 °C dal riferimento successivo è
+confermato dopo 2–10 minuti, mediana 3,5. Indicazione pratica: spesso circa
+3–5 minuti, con casi di 8–10; tempi dal primo campione ventilato, con circa
+un minuto di incertezza sull'avvio fisico. Variazioni meteorologiche vere
+possono contribuire ai casi più lenti. Non c'è un termometro esterno
+indipendente come riferimento assoluto: questi sono tempi di assestamento,
+non una validazione dell'accuratezza della sonda.
+
+Esempi: il 29/11 alle 07:01 la sequenza iniziale è 3,4 → 1,9 → 1,7 → 1,2 °C:
+il primo salto di soli 0,2 °C non esclude altri 0,5 °C al minuto seguente.
+Il 30/11 alle 23:57 parte da 3,7 °C e scende a 2,7/2,2/2,1 °C nei primi
+tre minuti successivi; la lettura iniziale non era ancora assestata.
+
+**Limite del controllo live verificato:** `campione_stabile_inv` nella `07`
+richiede almeno un minuto dall'inizio e differenza ≤0,2 °C dall'helper
+`ecm_ricambio_campionamento_text_precedente`. L'helper viene aggiornato a ogni
+esecuzione durante il campionamento, anche su trigger più ravvicinati del
+minuto: non prova che l'intero ultimo minuto sia stato stabile. Inoltre al
+timeout di 20 minuti salva comunque la lettura numerica. Il package esterno
+accetta tale campione o la normale lettura dopo 10 minuti. Restano da definire
+e implementare una vera finestra temporale di stabilità e la qualità del dato
+in timeout; non modificati controlli, criteri o macchine durante questo audit.
 
 ## Prove
 

@@ -6,7 +6,7 @@ import sys
 from aiohttp import ClientSession
 
 
-URLS = ["/local/reolink-ftp-gallery.js?v=10", "/local/reolink-live-grid.js?v=5"]
+URLS = ["/local/reolink-ftp-gallery.js?v=11", "/local/reolink-live-grid.js?v=5"]
 
 
 async def main():

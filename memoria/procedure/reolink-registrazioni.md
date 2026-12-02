@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-02 14:45 CET (dirette interne Yi).
+Ultima verifica: 2026-12-02 14:53 CET (menu registrazioni precedenti).
 
 ## Obiettivo e camere
 
@@ -90,7 +90,8 @@ La dashboard Videosorveglianza (`reolink-camere`) ha le viste `dirette`,
 `sorgenti/reolink-ftp/ha/`. L’Archivio mostra un’anteprima attuale della
 camera fino a 140 px, con nome e pulsante di aggiornamento a destra. Le
 quattro registrazioni più recenti restano visibili per data e ora. Il menu
-«Registrazioni precedenti» parte dalla quinta. L’icona appare quando il
+a tendina nativo «Registrazioni precedenti» parte dalla quinta e apre il
+video appena selezionato. L’icona appare quando il
 tipo è classificato. Le anteprime vengono da `entity_picture` di Home
 Assistant. Il video si apre dalla data e usa la copia H.264 in `_play/`
 quando è pronta. La directory `/home/home/REOLINK` è montata in sola lettura

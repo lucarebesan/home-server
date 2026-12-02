@@ -46,10 +46,10 @@ class ReolinkFtpGallery extends HTMLElement {
         .camera-info { grid-column:2; display:flex; flex-direction:column; align-items:flex-end;
           gap:5px; text-align:right; }
         h2 { font-size:1rem; margin:0; overflow-wrap:anywhere; }
-        button, a { font:inherit; border:1px solid var(--divider-color); border-radius:8px;
+        button, a, select { font:inherit; border:1px solid var(--divider-color); border-radius:8px;
           padding:8px; background:var(--card-background-color); color:var(--primary-text-color);
           cursor:pointer; }
-        button:hover, a:hover { border-color:var(--primary-color); }
+        button:hover, a:hover, select:hover { border-color:var(--primary-color); }
         .clip-list { display:flex; flex-direction:column; gap:4px; }
         .refresh { padding:3px 7px; }
         .preview { display:block; width:100%; aspect-ratio:16/9; object-fit:cover;
@@ -57,10 +57,7 @@ class ReolinkFtpGallery extends HTMLElement {
         .preview[hidden] { display:none; }
         .clip { display:flex; align-items:center; gap:8px; text-align:left; width:100%; overflow-wrap:anywhere; }
         .clip-date { flex:1; min-width:0; }
-        summary { padding:8px; border:1px solid var(--divider-color); border-radius:8px;
-          cursor:pointer; }
-        summary:hover { border-color:var(--primary-color); }
-        .history { max-height:16rem; overflow-y:auto; margin-top:4px; }
+        .history { width:100%; min-width:0; box-sizing:border-box; }
         .status { color:var(--secondary-text-color); font-size:.85rem; margin:8px 0; }
         dialog { border:0; border-radius:12px; padding:16px; width:min(92vw,960px);
           max-height:90vh; background:var(--card-background-color); color:var(--primary-text-color); }
@@ -218,21 +215,33 @@ class ReolinkFtpGallery extends HTMLElement {
     }
     if (videos.length <= 4) return;
 
-    const history = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.textContent = `Registrazioni precedenti (${videos.length - 4})`;
-    const entries = document.createElement("div");
-    entries.className = "history clip-list";
-    const showHistory = () => {
-      if (!history.open) return;
-      for (const item of videos.slice(4)) {
-        entries.append(this._clipButton(panel, item, eventKinds));
-      }
-      history.removeEventListener("toggle", showHistory);
-    };
-    history.addEventListener("toggle", showHistory);
-    history.append(summary, entries);
+    const older = videos.slice(4);
+    const history = document.createElement("select");
+    history.className = "history";
+    history.setAttribute("aria-label", "Riproduci una registrazione precedente");
+    const placeholder = document.createElement("option");
+    placeholder.textContent = `Registrazioni precedenti (${older.length})`;
+    placeholder.disabled = true;
+    history.append(placeholder);
+    for (const item of older) {
+      const option = document.createElement("option");
+      const icon = this._eventLabel(item.title, eventKinds)?.[0];
+      option.textContent = this._date(item.title) + (icon ? ` ${icon}` : "");
+      history.append(option);
+    }
+    history.selectedIndex = 0;
+    history.addEventListener("change", () => {
+      const item = older[history.selectedIndex - 1];
+      history.selectedIndex = 0;
+      if (item) this._play(panel, item);
+    });
     panel.list.append(history);
+  }
+
+  _eventLabel(title, eventKinds) {
+    const kind = eventKinds.get(title.replace(/\.mp4$/i, ""));
+    return { person: ["👤", "Persona"], animal: ["🐾", "Animale"],
+      both: ["👤🐾", "Persona e animale"] }[kind];
   }
 
   _clipButton(panel, item, eventKinds) {
@@ -244,9 +253,7 @@ class ReolinkFtpGallery extends HTMLElement {
     date.textContent = this._date(item.title);
     button.append(date);
     button.title = item.title;
-    const kind = eventKinds.get(item.title.replace(/\.mp4$/i, ""));
-    const label = { person: ["👤", "Persona"], animal: ["🐾", "Animale"],
-      both: ["👤🐾", "Persona e animale"] }[kind];
+    const label = this._eventLabel(item.title, eventKinds);
     if (label) {
       const icon = document.createElement("span");
       icon.textContent = label[0];

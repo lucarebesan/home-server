@@ -617,6 +617,26 @@ massimo o sicurezza. Dopo la finestra minima rivaluta ranking e trend separati
 20/30/60 minuti delle zone in recupero; due trend non positivi rendono la resa
 insufficiente e consentono di salire di velocità entro il limite di fascia.
 
+### Tolleranza ai cali FV durante l'accumulo diurno
+
+Dal commit HA `37fb5a3`, il sensore
+`binary_sensor.ecm_inverno_accumulo_energia_sfavorevole` passa a ON dopo
+5 minuti consecutivi con almeno una di queste condizioni: FV pari o
+inferiore al consumo base, scarica oltre 250 W, importazione oltre 300 W.
+Il rientro di tutte le misure azzera l'attesa; a sensore già ON, lo spegne.
+Durante l'attesa resta il consenso all'accumulo già avviato. L'avvio usa
+ancora i consensi FV/batteria stabili e richiede il sensore sfavorevole
+su OFF. SOC al 15% o inferiore e dati energetici invalidi tolgono
+subito il consenso diurno. Restano applicati il prelievo di rete stabile
+e il massimo termico. Lo stop ordinario rispetta la permanenza della
+velocità per 15 minuti; il Toshiba può continuare per recupero o anticipo.
+La logica notturna è indipendente.
+
+Per ripristinare, copiare `10_ecm_inverno.yaml` ed
+`ecm_acs_adattiva.yaml` dalla directory
+`/config/tmp/backup_ecm_accumulo_fv_20261202_sn7p__2i/` nei percorsi
+originali, eseguire `check_config` e ricaricare template e automazioni.
+
 ### Avvio Toshiba a V1 fino a mandata sopra 40 °C
 
 Dal commit HA `1df11ac`, ogni nuovo ciclo ambiente della `10` richiede V1

@@ -41,18 +41,26 @@ class ReolinkFtpGallery extends HTMLElement {
       <style>
         .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:10px; align-items:start; }
         ha-card { padding:12px; min-width:0; }
-        .head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-        h2 { font-size:1rem; margin:0; flex:1; }
+        .head { display:grid; grid-template-columns:minmax(0,140px) minmax(0,1fr);
+          align-items:start; gap:10px; margin-bottom:8px; }
+        .camera-info { grid-column:2; display:flex; flex-direction:column; align-items:flex-end;
+          gap:5px; text-align:right; }
+        h2 { font-size:1rem; margin:0; overflow-wrap:anywhere; }
         button, a { font:inherit; border:1px solid var(--divider-color); border-radius:8px;
           padding:8px; background:var(--card-background-color); color:var(--primary-text-color);
           cursor:pointer; }
         button:hover, a:hover { border-color:var(--primary-color); }
         .clip-list { display:flex; flex-direction:column; gap:4px; }
-        .preview { display:block; width:min(100%,160px); aspect-ratio:16/9; object-fit:cover;
-          margin-bottom:8px; border-radius:8px; background:#111; }
+        .refresh { padding:3px 7px; }
+        .preview { display:block; width:100%; aspect-ratio:16/9; object-fit:cover;
+          border-radius:8px; background:#111; }
         .preview[hidden] { display:none; }
         .clip { display:flex; align-items:center; gap:8px; text-align:left; width:100%; overflow-wrap:anywhere; }
         .clip-date { flex:1; min-width:0; }
+        summary { padding:8px; border:1px solid var(--divider-color); border-radius:8px;
+          cursor:pointer; }
+        summary:hover { border-color:var(--primary-color); }
+        .history { max-height:16rem; overflow-y:auto; margin-top:4px; }
         .status { color:var(--secondary-text-color); font-size:.85rem; margin:8px 0; }
         dialog { border:0; border-radius:12px; padding:16px; width:min(92vw,960px);
           max-height:90vh; background:var(--card-background-color); color:var(--primary-text-color); }
@@ -81,23 +89,27 @@ class ReolinkFtpGallery extends HTMLElement {
       const card = document.createElement("ha-card");
       const head = document.createElement("div");
       head.className = "head";
+      const info = document.createElement("div");
+      info.className = "camera-info";
       const title = document.createElement("h2");
       title.textContent = camera.name;
       const refresh = document.createElement("button");
       refresh.type = "button";
+      refresh.className = "refresh";
       refresh.textContent = "↻";
       refresh.setAttribute("aria-label", `Aggiorna ${camera.name}`);
       refresh.addEventListener("click", () => this._loadCamera(camera));
-      head.append(title);
-      if (camera.folder) head.append(refresh);
+      info.append(title);
+      if (camera.folder) info.append(refresh);
       const preview = document.createElement("img");
       preview.className = "preview";
       preview.alt = `Anteprima in diretta ${camera.name}`;
       preview.decoding = "async";
       preview.hidden = true;
+      head.append(preview, info);
       const list = document.createElement("div");
       list.className = "clip-list";
-      card.append(preview, head, list);
+      card.append(head, list);
       grid.append(card);
       this._panels.set(camera, { list, folder: camera.folder, request: 0 });
       if (camera.entity) this._previews.set(camera.entity, preview);
@@ -167,10 +179,9 @@ class ReolinkFtpGallery extends HTMLElement {
       }
       if (request !== panel.request) return;
       videos.sort((a, b) => this._stamp(b.title).localeCompare(this._stamp(a.title)));
-      const recent = videos.slice(0, 5);
-      const eventKinds = recent.length ? await this._eventKinds(camera.folder) : new Map();
+      const eventKinds = videos.length ? await this._eventKinds(camera.folder) : new Map();
       if (request !== panel.request) return;
-      this._showVideos(panel, recent, eventKinds);
+      this._showVideos(panel, videos, eventKinds);
       if (this._requestedClip?.camera === camera.folder) {
         const selected = videos.find(item => item.title === this._requestedClip.clip);
         this._requestedClip = null;
@@ -202,29 +213,50 @@ class ReolinkFtpGallery extends HTMLElement {
       return;
     }
     panel.list.replaceChildren();
-    for (const item of videos) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "clip";
-      const date = document.createElement("span");
-      date.className = "clip-date";
-      date.textContent = this._date(item.title);
-      button.append(date);
-      button.title = item.title;
-      const kind = eventKinds.get(item.title.replace(/\.mp4$/i, ""));
-      const label = { person: ["👤", "Persona"], animal: ["🐾", "Animale"],
-        both: ["👤🐾", "Persona e animale"] }[kind];
-      if (label) {
-        const icon = document.createElement("span");
-        icon.textContent = label[0];
-        icon.title = label[1];
-        icon.setAttribute("role", "img");
-        icon.setAttribute("aria-label", label[1]);
-        button.append(icon);
-      }
-      button.addEventListener("click", () => this._play(panel, item));
-      panel.list.append(button);
+    for (const item of videos.slice(0, 4)) {
+      panel.list.append(this._clipButton(panel, item, eventKinds));
     }
+    if (videos.length <= 4) return;
+
+    const history = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `Registrazioni precedenti (${videos.length - 4})`;
+    const entries = document.createElement("div");
+    entries.className = "history clip-list";
+    const showHistory = () => {
+      if (!history.open) return;
+      for (const item of videos.slice(4)) {
+        entries.append(this._clipButton(panel, item, eventKinds));
+      }
+      history.removeEventListener("toggle", showHistory);
+    };
+    history.addEventListener("toggle", showHistory);
+    history.append(summary, entries);
+    panel.list.append(history);
+  }
+
+  _clipButton(panel, item, eventKinds) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "clip";
+    const date = document.createElement("span");
+    date.className = "clip-date";
+    date.textContent = this._date(item.title);
+    button.append(date);
+    button.title = item.title;
+    const kind = eventKinds.get(item.title.replace(/\.mp4$/i, ""));
+    const label = { person: ["👤", "Persona"], animal: ["🐾", "Animale"],
+      both: ["👤🐾", "Persona e animale"] }[kind];
+    if (label) {
+      const icon = document.createElement("span");
+      icon.textContent = label[0];
+      icon.title = label[1];
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", label[1]);
+      button.append(icon);
+    }
+    button.addEventListener("click", () => this._play(panel, item));
+    return button;
   }
 
   async _play(panel, item) {
@@ -272,5 +304,5 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "reolink-ftp-gallery",
   name: "Archivio FTP Reolink",
-  description: "Ultimi cinque clip per ciascuna telecamera Reolink.",
+  description: "Registrazioni recenti e precedenti per ciascuna telecamera Reolink.",
 });

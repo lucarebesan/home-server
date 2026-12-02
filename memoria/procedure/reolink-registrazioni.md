@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-02 00:06 CET (dashboard e stato archivio interno).
+Ultima verifica: 2026-12-02 14:18 CET (storico e occupazione del disco).
 
 ## Obiettivo e camere
 
@@ -88,8 +88,10 @@ verifica. L'allarme sarebbe distinto dalla registrazione diretta via FTP.
 La dashboard Videosorveglianza (`reolink-camere`) ha le viste `dirette`,
 `archivio`, `interne` e `archivio-interne`. I file sorgente sono in
 `sorgenti/reolink-ftp/ha/`. L’Archivio mostra un’anteprima attuale della
-camera fino a 160 px di larghezza, gli ultimi cinque clip per data e ora
-e un’icona quando il tipo è classificato. Le anteprime vengono da `entity_picture` di Home
+camera fino a 140 px, con nome e pulsante di aggiornamento a destra. Le
+quattro registrazioni più recenti restano visibili per data e ora. Il menu
+«Registrazioni precedenti» parte dalla quinta. L’icona appare quando il
+tipo è classificato. Le anteprime vengono da `entity_picture` di Home
 Assistant. Il video si apre dalla data e usa la copia H.264 in `_play/`
 quando è pronta. La directory `/home/home/REOLINK` è montata in sola lettura
 in `/media/REOLINK` nel container HA.

@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-02 14:18 CET (storico e occupazione del disco).
+Ultima verifica: 2026-12-02 14:37 CET (sorgenti dashboard interne).
 
 ## Obiettivo e camere
 
@@ -96,6 +96,11 @@ Assistant. Il video si apre dalla data e usa la copia H.264 in `_play/`
 quando è pronta. La directory `/home/home/REOLINK` è montata in sola lettura
 in `/media/REOLINK` nel container HA.
 
+Le due viste interne includono solo Reolink: Divano `.72`, Garage `.76`,
+Sottotetto `.198`, Camera Leo `.37`, Camera Ale `.184` e Cucina `.187`.
+Le tre nuove integrazioni Home Assistant sono state aggiunte il 02/12.
+Matrimoniale non collegata. L’archivio interno resta da attivare.
+
 Per aggiornare la dashboard, copiare lo YAML in `/config/dashboards/` e i
 JS in `/config/www/`. Aggiornare le versioni nel programma
 `register_ha_resource.py` e registrarle via WebSocket dal container HA,
@@ -104,9 +109,10 @@ passando il token in stdin dal percorso privato di `home`. Usare
 accesso ai video e stato della notifica. Per ripristinare, distribuire i
 file del commit precedente e aggiornare le versioni delle risorse.
 
-### Attivazione dell’archivio delle tre Reolink interne
+### Attivazione dell’archivio interno
 
-I file preparati sono in `/home/home/reolink-indoor-staging/`. Dopo l’ok al
+I file preparati per Divano, Garage e Sottotetto sono in
+`/home/home/reolink-indoor-staging/`. Dopo l’ok al
 riavvio FTPS, conservare copia privata di `accounts.json` e dei file del
 servizio da sostituire. Copiare il nuovo `server.py` nell’albero di deploy,
 preparare l’immagine con `docker compose build reolink-ftp`, quindi eseguire
@@ -120,6 +126,5 @@ alle rispettive voci della dashboard. In caso di problemi di avvio,
 ripristinare insieme il precedente file degli account e la precedente
 versione del servizio, conservando i clip ricevuti.
 
-Per le Yi serve verificare separatamente il firmware, l’accesso agli eventi
-SD e la possibilità di estrarre i soli eventi richiesti prima di attivare
-una copia. [API documentata di yi-hack](https://github.com/roleoroleo/yi-hack-Allwinner-v2/wiki/Web-services-description#motion-events-management).
+Per Camera Leo, Camera Ale e Cucina va verificata e preparata la ricezione
+FTPS. Le Yi sono fuori dal perimetro di Videosorveglianza.

@@ -76,16 +76,12 @@ views:
             entity: camera.garage_scorrevole
           - name: Sottotetto
             entity: camera.portico_scorrevole_2
-          - name: Leo
-            entity: camera.yicam_camera_leo
-          - name: Ale
-            entity: camera.yicam_camera_ale
+          - name: Camera Leo
+            entity: camera.camera_leo_scorrevole
+          - name: Camera Ale
+            entity: camera.camera_ale_scorrevole
           - name: Cucina
-            entity: camera.yicampro_cucina
-          - name: Soggiorno
-            entity: camera.yicampro_soggiorno
-          - name: Camera matrimoniale
-            entity: camera.yicam_camera_matrimoniale
+            entity: camera.cucina_scorrevole
   - title: Archivio interne
     path: archivio-interne
     icon: mdi:archive-outline

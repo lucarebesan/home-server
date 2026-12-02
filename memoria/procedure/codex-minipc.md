@@ -1,6 +1,6 @@
 # Codex sul mini PC
 
-Ultima verifica: 2026-12-01 (login, daemon, SSH e abbinamento Zenbook riusciti).
+Ultima verifica: 2026-12-02 (chat remote visibili sullo Zenbook, progetto assente).
 
 ## Stato e prerequisiti
 
@@ -65,12 +65,14 @@ si può usare l'alias `hp` in **Impostazioni → Connessioni → SSH**, sceglien
 `/home/home/home-server`. Il daemon sul mini PC resta raggiungibile dagli altri
 dispositivi già abbinati anche con lo Zenbook spento.
 
-L'app sullo Zenbook elenca dieci chat remote di `minipc` sotto le attività,
-e la lettura e l'apertura di `SPIEGAZIONI` con l'ID host remoto sono riuscite.
-Il progetto
-remoto `HOME-SERVER` del PC di lavoro non compare ancora in `list_projects`
-sullo Zenbook: la collocazione delle chat nella barra laterale resta da
-chiarire. Questo non indica perdita delle chat sul mini PC.
+Le chat remote sono visibili sotto le attività. La lettura e l'apertura di
+`SPIEGAZIONI` con l'host remoto sono riuscite. Il 02/12 sullo Zenbook
+`list_projects` ha confermato il solo progetto Codex locale `HOMESERVER`.
+`list_threads` ha restituito le chat del mini PC in `/home/home/home-server`
+senza un progetto registrato nell'app dello Zenbook. Per la colonna dei
+Progetti, aprire **Aggiungi progetto → Remoto**, selezionare la connessione
+`minipc` già abbinata e scegliere `/home/home/home-server`. Il salvataggio
+su questo client resta da verificare. [Guida OpenAI alle connessioni](https://learn.chatgpt.com/docs/remote-connections).
 
 ## Progetto Git e chat esistenti
 

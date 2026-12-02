@@ -1,6 +1,6 @@
 # Codex sul mini PC
 
-Ultima verifica: 2026-12-02 (chat remote visibili sullo Zenbook, progetto assente).
+Ultima verifica: 2026-12-02 (archivio della chat mail aggiornato sul mini PC).
 
 ## Stato e prerequisiti
 
@@ -110,16 +110,26 @@ del ponte, nella directory privata
 | ECM | `ECM-2026-11-20.md` | 161 | 705 |
 | Spiegazioni | `Spiegazioni-2026-11-20.md` | 42 | 191 |
 | Gestisci mail via SSH | `Gestisci-mail-via-SSH-2026-11-20.md` | 81 | 390 |
+| Gestisci mail via SSH, copia aggiornata al 02/12 | `Gestisci-mail-via-SSH-2026-12-02.md` | — | 590 |
 
-Tutti e tre i file sono leggibili solo da `home` (`600`); gli hash SHA-256
+Le tre copie del 20/11 sono leggibili solo da `home` (`600`); gli hash SHA-256
 sono stati verificati identici fra sorgente e destinazione. Includono i
 messaggi intermedi dell'assistente, ma non gli allegati né gli output degli
 strumenti. Gli originali rimangono sul PC ponte. La copia della chat mail è
 una fotografia fino al momento dell'esportazione: i messaggi successivi non
 si aggiungono automaticamente.
 
-Per usare questo contesto, avviare una **nuova chat** nel progetto remoto
-`HOME-SERVER` su `minipc` e indicare all'agente di leggere il file pertinente,
+La copia aggiornata del 02/12 contiene 175 messaggi utente e 415 messaggi
+dell'assistente dal 17/11 al 02/12, con 26 immagini nella directory associata
+`Gestisci-mail-via-SSH-2026-12-02-media/`. Il file Markdown e gli allegati
+sono nella stessa directory privata, con permessi `600` per i file e `700` per
+le directory. L'hash SHA-256 del Markdown è
+`3ba189c23809a4a81f7db7f2b582dcb8198dcffa6261d4f743250334cfe12c80`.
+Questa copia non include output degli strumenti e non si aggiorna da sola.
+
+Per usare questo contesto, aprire una chat nel progetto remoto
+`HOME-SERVER` su `minipc` (anche la chat esistente `gest.MAIL`) e indicare
+all'agente di leggere il file pertinente,
 cercando le parti pertinenti alla domanda. Confrontare sempre le decisioni
 storiche con `memoria/inventario.md` e le procedure ECM correnti: l'archivio
 può descrivere stati ormai superati. Non è una chat importata né continuabile.

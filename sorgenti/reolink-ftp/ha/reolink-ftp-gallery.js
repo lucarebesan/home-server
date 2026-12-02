@@ -45,7 +45,7 @@ class ReolinkFtpGallery extends HTMLElement {
           align-items:start; gap:10px; margin-bottom:8px; }
         .camera-info { grid-column:2; display:flex; flex-direction:column; align-items:flex-end;
           gap:5px; text-align:right; }
-        h2 { font-size:1rem; margin:0; overflow-wrap:anywhere; }
+        h2 { font-size:1.4rem; line-height:1.2; margin:0; overflow-wrap:anywhere; }
         button, a, select { font:inherit; border:1px solid var(--divider-color); border-radius:8px;
           padding:8px; background:var(--card-background-color); color:var(--primary-text-color);
           cursor:pointer; }

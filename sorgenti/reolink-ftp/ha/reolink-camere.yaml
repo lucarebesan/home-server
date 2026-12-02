@@ -69,23 +69,41 @@ views:
     panel: true
     cards:
       - type: custom:reolink-live-grid
-        cameras: &interne
-          - name: Divano
+        cameras:
+          - &divano
+            name: Divano
             entity: camera.divano_trasparente
-          - name: Garage
+          - &garage
+            name: Garage
             entity: camera.garage_scorrevole
-          - name: Sottotetto
+          - &sottotetto
+            name: Sottotetto
             entity: camera.portico_scorrevole_2
-          - name: Camera Leo
+          - &camera_leo
+            name: Camera Leo
             entity: camera.camera_leo_scorrevole
-          - name: Camera Ale
+          - &camera_ale
+            name: Camera Ale
             entity: camera.camera_ale_scorrevole
-          - name: Cucina
+          - &cucina
+            name: Cucina
             entity: camera.cucina_scorrevole
+          - name: Corridoio
+            entity: camera.yicam_corridoio_notte
+          - name: Lavanderia
+            entity: camera.yicam_lavanderia
+          - name: Bagno
+            entity: camera.yicam_bagno
   - title: Archivio interne
     path: archivio-interne
     icon: mdi:archive-outline
     panel: true
     cards:
       - type: custom:reolink-ftp-gallery
-        cameras: *interne
+        cameras:
+          - *divano
+          - *garage
+          - *sottotetto
+          - *camera_leo
+          - *camera_ale
+          - *cucina

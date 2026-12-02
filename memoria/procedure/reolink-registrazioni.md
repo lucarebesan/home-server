@@ -1,6 +1,6 @@
 # Registrazioni Reolink sul mini PC
 
-Ultima verifica: 2026-12-02 14:37 CET (sorgenti dashboard interne).
+Ultima verifica: 2026-12-02 14:45 CET (dirette interne Yi).
 
 ## Obiettivo e camere
 
@@ -96,10 +96,13 @@ Assistant. Il video si apre dalla data e usa la copia H.264 in `_play/`
 quando è pronta. La directory `/home/home/REOLINK` è montata in sola lettura
 in `/media/REOLINK` nel container HA.
 
-Le due viste interne includono solo Reolink: Divano `.72`, Garage `.76`,
+Le due viste interne includono le Reolink Divano `.72`, Garage `.76`,
 Sottotetto `.198`, Camera Leo `.37`, Camera Ale `.184` e Cucina `.187`.
 Le tre nuove integrazioni Home Assistant sono state aggiunte il 02/12.
 Matrimoniale non collegata. L’archivio interno resta da attivare.
+La vista Interne mostra anche tre Yi in diretta dalle entità video già
+configurate: Corridoio, Lavanderia e Bagno. Sono le uniche Yi incluse in
+Videosorveglianza. Archivio interne contiene le sei Reolink.
 
 Per aggiornare la dashboard, copiare lo YAML in `/config/dashboards/` e i
 JS in `/config/www/`. Aggiornare le versioni nel programma
@@ -127,4 +130,4 @@ ripristinare insieme il precedente file degli account e la precedente
 versione del servizio, conservando i clip ricevuti.
 
 Per Camera Leo, Camera Ale e Cucina va verificata e preparata la ricezione
-FTPS. Le Yi sono fuori dal perimetro di Videosorveglianza.
+FTPS.

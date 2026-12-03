@@ -1,6 +1,6 @@
 # Modificare la configurazione di Home Assistant
 
-Ultima verifica: 2026-11-27 (package filtri ECM caricato; chiamate HA al gateway riprese con attesa guasti 5/30 minuti).
+Ultima verifica: 2026-12-03 (campionamento a richiesta per il ribasso notturno).
 
 ## Prerequisiti
 
@@ -653,6 +653,35 @@ Per ripristinare, copiare `10_ecm_inverno.yaml`, `00_nilan_write.yaml`
 ed `ecm_zone_climate.yaml` da
 `/config/tmp/backup_ecm_recupero_letture_20261203_owugvy_b/` ai percorsi
 originali, validare e ricaricare template e automazioni.
+
+### Ribasso notturno con temperatura esterna sotto 5 °C
+
+Dal commit HA `f2ba1ee`, in fascia NOTTE la `10` richiede un campionamento
+quando almeno una media a 10 minuti scende 0,5 °C sotto il proprio minimo
+diurno effettivo, comprensivo dell'offset di assenza. La `07` usa il flusso
+già presente se la Compact P ventila a V2 o superiore, oppure richiede CP
+HEAT V2 se parte da OFF. Valgono le priorità della `07` per ACS e free cooling.
+
+Il campione per la decisione viene dalla sonda pre-EGWK nel batch live.
+Si raccolgono tre letture recenti dopo almeno tre minuti di ventilazione
+reale. Le tre letture devono coprire almeno un minuto e avere un'escursione
+entro 0,2 °C. La mediana sotto 5 °C riduce lo scarto notte da 1 a 0,5 °C
+per il resto della fascia in corso. Da 5 °C vale lo scarto ordinario. Al
+timeout di 20 minuti il tentativo termina con esito `scaduto` e vale lo
+scarto ordinario. Il tentativo ha una chiave per notte in
+`input_text.ecm_inverno_ribasso_notte`, condivisa fra `10` e `07`.
+
+Con T min 20,2 °C e offset zero, la prova parte sotto 19,7 °C in zona
+giorno o 19,2 °C in zona notte. Se la misura conferma il freddo, queste
+diventano anche le soglie di avvio del recupero, che mira a 0,5 °C in più.
+Nella traccia della `07` verificare `richiesta_ribasso_inv`,
+`stabile_ribasso_inv` ed `esito_ribasso_inv`. Nella `10` verificare
+`notte_ribasso_esito`, `minimo_zg` e `minimo_zn`.
+
+Per il ripristino riprendere `07_ecm_ricambio_aria_minimo.yaml`,
+`10_ecm_inverno.yaml` ed `ecm_helper.yaml` da
+`/config/tmp/backup_ecm_ribasso_notte_20261203_d09omgj3/`. Eseguire
+`check_config`, poi ricaricare `input_text` e `automation`.
 
 ### Avvio Toshiba a V1 fino a mandata sopra 40 °C
 

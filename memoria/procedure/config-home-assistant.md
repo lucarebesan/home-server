@@ -637,6 +637,23 @@ Per ripristinare, copiare `10_ecm_inverno.yaml` ed
 `/config/tmp/backup_ecm_accumulo_fv_20261202_sn7p__2i/` nei percorsi
 originali, eseguire `check_config` e ricaricare template e automazioni.
 
+### Letture mancanti durante il recupero Toshiba
+
+Dal commit HA `bf30723` la 10 conserva richiesta, velocità e setpoint
+per un recupero già attivo durante una mancanza di dati termici inferiore
+a cinque minuti. Il sensore `binary_sensor.ecm_inverno_dati_termici_mancanti_stabili`
+segnala la mancanza continua di almeno una lettura richiesta per cinque
+minuti e fa rivalutare la 10. Il massimo termico rilevabile e l’uscita
+inverno/AUTO interrompono subito la richiesta. WRITE può mantenere il
+Toshiba già acceso con letture di zona parziali, se T10 è valido e le
+letture disponibili sono sotto il limite WRITE. A dati validi torna il
+calcolo normale.
+
+Per ripristinare, copiare `10_ecm_inverno.yaml`, `00_nilan_write.yaml`
+ed `ecm_zone_climate.yaml` da
+`/config/tmp/backup_ecm_recupero_letture_20261203_owugvy_b/` ai percorsi
+originali, validare e ricaricare template e automazioni.
+
 ### Avvio Toshiba a V1 fino a mandata sopra 40 °C
 
 Dal commit HA `1df11ac`, ogni nuovo ciclo ambiente della `10` richiede V1

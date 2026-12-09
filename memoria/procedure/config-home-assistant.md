@@ -551,6 +551,25 @@ ancora 0 in attesa di una rivalutazione dei tracker: verificare il primo
 aggiornamento GPS e il primo viaggio reale prima di considerare validata la
 sequenza completa.
 
+#### Campionamento esterno dopo tre ore
+
+Dal commit HA `6b7e400`, in inverno la 07 può avviare CP HEAT V2
+quando sono passate almeno tre ore dal timestamp dell’ultima lettura
+esterna valida, anche senza richiesta di ricambio. Il ramo autonomo
+richiede WRITE attiva, CP a riposo e letture di zona e sonda numeriche.
+Restano prioritarie ACS e Free Cooling. Fra i tentativi autonomi devono
+passare almeno 30 minuti dall’avvio precedente.
+
+La 07 riconosce stabilità con ventola V2 effettiva da almeno un minuto,
+campione recente e variazione non superiore a 0,2 °C rispetto alla lettura
+del controllo precedente, dopo almeno due minuti dall’avvio. Alla stabilità
+salva la misura e ricalcola subito il ricambio ordinario. A 20 minuti chiude
+il tentativo senza pubblicare come stabile una misura non confermata.
+
+Per ripristinare, copiare il file da
+`/config/tmp/backup_ecm_esterna_3h_20261209_g5v4rfrz/07_ecm_ricambio_aria_minimo.yaml`
+al percorso originale, validare e ricaricare le automazioni.
+
 #### Anticipo serale del riscaldamento
 
 In INVERNO/AUTO e fascia GIORNO la `10` mira a portare la media a

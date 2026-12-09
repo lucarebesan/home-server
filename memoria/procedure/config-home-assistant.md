@@ -718,12 +718,15 @@ La finestra usa le medie zona a 10 minuti salvate nei due helper
 `ecm_toshiba_modulazione_tg_inizio` e `_tn_inizio`. In recupero ogni zona ancora
 agganciata deve crescere almeno 0,05 °C; in accumulo basta una delle due. Deve
 anche risultare attivo il compressore (RPS > 0 oppure potenza media Toshiba 5
-minuti > 150 W). Se la resa non basta, il setpoint sale di 0,5 °C e il nuovo
-livello diventa il minimo efficace da non riprovare al ribasso nello stesso
-ciclo. Dal 25/11, su richiesta di Luca, se la resa basta prova −0,5 °C già
-dopo il primo intervallo efficace di 30 minuti, senza scendere sotto il minimo
-appreso né sotto sonda +0,5 °C. Ogni variazione azzera il conteggio e apre una
-nuova finestra di 30 minuti.
+minuti > 150 W). Se la resa non basta, il setpoint sale di 0,5 °C fino
+a 29 °C. Dal 09/12 (commit HA `da4cd95`), quando un intervallo di 30
+minuti è efficace, prova −0,5 °C con sonda valida, rispettando sonda
++0,5 °C arrotondata per eccesso al mezzo grado e il minimo 18 °C.
+Ogni variazione apre una nuova finestra di 30 minuti. Il minimo
+registrato dai rialzi precedenti è fuori dalla decisione.
+
+Backup della modifica del 09/12 in
+`/config/tmp/backup_toshiba_discesa_20261209_29o0kz5f/10_ecm_inverno.yaml`.
 
 Prima del commit `a6cc560` servivano due intervalli efficaci consecutivi
 (60 minuti). La prova anticipata rimuove soltanto l'attesa del secondo:

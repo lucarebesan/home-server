@@ -1,6 +1,6 @@
 # Inventario home server
 
-Ultima verifica: 2026-12-01 20:56 (Codex, Iliadbox e Reolink sul mini PC;
+Ultima verifica: 2026-12-13 10:27 (Tailscale sul mini PC;
 gli altri stati restano alle date indicate sotto).
 
 **Dal 09/11 alle 16:04 il server è il mini PC.** L'HP (`hp-homeassistant`) è spento con i
@@ -48,6 +48,9 @@ dettagli in `procedure/migrazione-minipc.md`.
 
 ## Rete
 
+- Tailscale `1.106.5` installato sul mini PC al controllo del 13/12;
+  `tailscaled` è attivo ma attende l'accesso alla tailnet (`NeedsLogin`),
+  senza indirizzo Tailscale assegnato. L'accesso richiede `sudo tailscale up`.
 - Ethernet `enp2s0` (`68:1d:ef:66:29:75`) con prenotazione DHCP `.100` sul box (voce
   "hp-homeassistant", MAC aggiornato il 09/11). WiFi `wlp1s0` (`44:90:ba:32:32:bd`, `.25`)
   di riserva: networkd preferisce l'ethernet (metrica 100 contro 600). Se il cavo

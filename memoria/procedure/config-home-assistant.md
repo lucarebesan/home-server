@@ -702,6 +702,17 @@ Per il ripristino riprendere `07_ecm_ricambio_aria_minimo.yaml`,
 `/config/tmp/backup_ecm_ribasso_notte_20261203_d09omgj3/`. Eseguire
 `check_config`, poi ricaricare `input_text` e `automation`.
 
+### Velocità Toshiba nel recupero diurno
+
+Dal commit HA `edef082`, la 10 sceglie V3 quando almeno una zona è in
+recupero in fascia GIORNO. Si applicano il normale avvio in V1 e la
+permanenza prevista. Per gli altri casi vale la selezione già in uso,
+con massimo V2 in fascia NOTTE.
+
+Per ripristinare, copiare il file da
+`/config/tmp/backup_toshiba_v3_recupero_20261219_mtiz566v/10_ecm_inverno.yaml`
+al percorso originale, eseguire `check_config` e ricaricare le automazioni.
+
 ### Avvio Toshiba a V1 fino a mandata sopra 40 °C
 
 Dal commit HA `1df11ac`, ogni nuovo ciclo ambiente della `10` richiede V1

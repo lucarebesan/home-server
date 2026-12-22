@@ -1,6 +1,6 @@
 # Inventario home server
 
-Ultima verifica: 2026-12-22 22:00 (Tailscale sul mini PC;
+Ultima verifica: 2026-12-22 22:09 (Tailscale sul mini PC;
 gli altri stati restano alle date indicate sotto).
 
 **Dal 09/11 alle 16:04 il server è il mini PC.** L'HP (`hp-homeassistant`) è spento con i
@@ -50,9 +50,9 @@ dettagli in `procedure/migrazione-minipc.md`.
 
 - Tailscale sul mini PC è attivo e abilitato all'avvio. Il 22/12 risulta
   online con IP `100.81.218.5`, firma Tailnet Lock valida e ping diretto
-  dallo Zenbook riuscito. Alla verifica il mini PC aveva l'accettazione
-  delle rotte di sottorete disattivata. Il nodo `nuc` annunciava la rotta
-  `192.168.1.38/32` del NAS, già usata dallo Zenbook per SMB.
+  dallo Zenbook riuscito. Il mini PC accetta le rotte di sottorete e usa
+  `tailscale0` per la rotta `192.168.1.38/32` del NAS annunciata da `nuc`.
+  Dal mini PC la porta SMB 445 del NAS risponde.
 - Ethernet `enp2s0` (`68:1d:ef:66:29:75`) con prenotazione DHCP `.100` sul box (voce
   "hp-homeassistant", MAC aggiornato il 09/11). WiFi `wlp1s0` (`44:90:ba:32:32:bd`, `.25`)
   di riserva: networkd preferisce l'ethernet (metrica 100 contro 600). Se il cavo

@@ -1,6 +1,6 @@
 # Box, MEGA e Nextcloud sul mini PC
 
-Ultima verifica: 2026-11-25.
+Ultima verifica: 2026-12-23 per la visibilità degli ZIP su SMB.
 
 ## Scopo e stato
 
@@ -170,6 +170,17 @@ identici anche i 2.803 recuperi incerti e il duplicato. Lo stato
 `box-nextcloud.status` è `imported_with_review` per i recuperi ancora da
 valutare e per i 29 file cifrati senza versione recuperata; `mega-nextcloud.status`
 è `imported` per i file attivi MEGA.
+
+## Visibilità degli archivi sul NAS
+
+Per un trasferimento con verifica prima della pubblicazione, usare un
+nome provvisorio con suffisso `.uploading`. Un nome provvisorio con il
+punto iniziale può lasciare l’attributo `Hidden` anche dopo la rinomina
+SMB al nome definitivo. Completata la verifica d’integrità, controllare
+che Windows elenchi gli ZIP con `Get-ChildItem -File` senza `-Force`.
+Se uno ZIP risulta nascosto, rimuovere soltanto `Hidden` dal file
+interessato, ad esempio con `attrib -h 'percorso\archivio.zip'` da
+PowerShell, poi ripetere l’elenco ordinario.
 
 ## Ripristino e limiti
 
